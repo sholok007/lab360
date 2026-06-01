@@ -1,0 +1,75 @@
+
+
+Your MQTT Server Addresses
+You can now access your MQTT broker from anywhere using the following:
+
+From other devices on your local Wi-Fi / network:
+
+IP Address: 10.0.0.139
+Port: 1883
+From the PC it's running on:
+
+global MQtt : 
+
+IP Address: localhost or 127.0.0.1
+Port: 1883
+
+old MQTT : 
+ws://10.0.0.169:9001
+
+http://127.0.0.1:8000
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+MQTT global server (my pc2):
+
+76.153.224.145
+2001:4860:7:120e::f7
+
+port : 1883
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+                                                                                                                        Try the new cross-platform PowerShell https://aka.ms/pscore6                                                                                                                                                                                    PS C:\Users\Admin> Test-NetConnection 76.153.224.145 -Port 1883                                                                                                                                                                                                                                                                                                         ComputerName     : 76.153.224.145
+RemoteAddress    : 76.153.224.145
+RemotePort       : 1883
+InterfaceAlias   : Wi-Fi
+SourceAddress    : 10.0.0.169
+TcpTestSucceeded : True
+
+
+
+PS C:\Users\Admin>
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>...
+
+How to test MQTT useing power shell: 
+
+Test-NetConnection 76.153.224.145 -Port 1883   
+
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+FINAL GLOBAL IP : 
+ws://76.153.224.145:9001
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+
+HQ broker : 
+
+
+74ca463e06b34447a126c04070dc059e.s1.eu.hivemq.cloud
+
+MQTT WS URL:
+
+wss://74ca463e06b34447a126c04070dc059e.s1.eu.hivemq.cloud:8884/mqtt
+
+
+
+
+
+
+
+

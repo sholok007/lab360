@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ESP32 Heartbeat via Reverb</title>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background: #0d1117; color: #c9d1d9; margin: 0; }
+    header { padding: 16px; background: #161b22; border-bottom: 1px solid #30363d; }
+    main { padding: 16px; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    input, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #c9d1d9; }
+    input { min-width: 280px; }
+    button { background: #238636; border-color: #238636; cursor: pointer; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; margin-top: 12px; }
+    .label { color: #8b949e; }
+    .status { font-weight: 600; }
+    pre { background: #0d1117; border: 1px dashed #30363d; border-radius: 6px; padding: 12px; overflow: auto; max-height: 320px; }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .muted { color: #8b949e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>ESP32 → MQTT → Laravel → Reverb → Web</h2>
+    <div class="muted">Live heartbeat stream from ESP32 via Mosquitto, broadcast with Reverb.</div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="row">
+        <label>Reverb WS URL</label>
+        <input id="wsInput" placeholder="ws://HOST:PORT/app/APP_KEY?protocol=7&client=js&version=7.2.0&flash=false" value="ws://10.0.0.169:9000/app/localkey?protocol=7&client=js&version=7.2.0&flash=false" />
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <label>MAC (no colons)</label>
+        <input id="macInput" placeholder="8C4F00AC26EC" value="8C4F00AC26EC" />
+        <div class="controls">
+          <button id="connectBtn">Connect</button>
+          <button id="clear-payload-btn" style="background:#6e40c9;border-color:#6e40c9;">Clear Last</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <span class="label">Status:</span>
+        <span id="heartbeat-status" class="status">Not connected</span>
+        <span id="heartbeat-last" class="muted" style="margin-left:8px;"></span>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <span id="mqtt-ws-url" class="muted"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span id="payload-time" class="label">Time: —</span>
+        <span id="payload-topic" class="label" style="margin-left:8px;">Topic: —</span>
+      </div>
+      <pre id="last-payload"></pre>
+    </div>
+  </main>
+
+  <script>
+    // Wire the Connect button to initialize the heartbeat stream
+    document.getElementById('connectBtn').addEventListener('click', () => {
+      const ws = document.getElementById('wsInput').value.trim();
+      const mac = document.getElementById('macInput').value.trim();
+      if (!ws || !mac) { alert('Enter WS URL and MAC'); return; }
+      window.REVERB_WS_URL = ws;
+      if (typeof initHeartbeatReverb === 'function') {
+        initHeartbeatReverb(mac);
+      } else {
+        alert('heartbeat-reverb.js not loaded');
+      }
+    });
+
+    // Auto-connect after small delay (edit input if needed before)
+    window.addEventListener('DOMContentLoaded', () => {
+      // Try to fetch WS URL from backend config
+      fetch('/reverb/config')
+        .then(r => r.ok ? r.json() : null)
+        .then(cfg => {
+          const input = document.getElementById('wsInput');
+          if (cfg && cfg.wsUrl && input) {
+            input.value = cfg.wsUrl;
+          }
+        })
+        .catch(() => { /* ignore */ })
+        .finally(() => {
+          setTimeout(() => {
+            const btn = document.getElementById('connectBtn');
+            if (btn) btn.click();
+          }, 600);
+        });
+    });
+  </script>
+  <script src="/js/heartbeat-reverb.js"></script>
+</body>
+</html>

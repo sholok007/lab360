@@ -1,0 +1,243 @@
+
+
+
+
+
+
+      Features in This Version:
+
+** Homing X/Y/Z axes: 
+
+HOME command moves each axis until its limit switch is triggered.
+
+** PP1/PP2: 
+
+** Works normally, no homing yet.
+
+** Coordinated multi-axis moves: X50 Y-100 Z25 P10 Q5
+
+** Adjustable axis speed: SPEED X200 Y150 Z100 P50 Q75
+
+** Emergency stop & reset: ESTOP, RESET
+
+** Non-blocking motion: Serial commands are always responsive.
+
+** Limit switches safety: Axis stops automatically if switch pressed during moves.
+
+........................................
+
+Stepper control commands (Serial, 115200 baud)
+
+ESTOP → Emergency stop immediately, disables motor drivers.
+RESET → Clears emergency stop, re-enables motor drivers.
+HOME → Homes X, Y, Z axes using limit switches.
+........................................
+>>How to change speed ?
+Use the SPEED serial command.
+
+Format: SPEED X<us> Y<us> Z<us> P<us> Q<us>
+Unit is microseconds delay per pulse.
+Smaller value = faster motor, larger value = slower motor.
+Examples:
+
+SPEED X200 Y200 Z200 P200 Q200 → all axes same speed
+
+SPEED X200 Y150 Z100 P50 Q75 → Sets per-axis step delay in µs (lower = faster).
+
+........................................
+
+>> How to change position?
+X100 Y-50 Z0 P20 Q-10 → Starts coordinated multi-axis move in steps (+/- direction).
+
+..........................................
+
+MQTT cmd-topic stepper control (same protocol)
+
+Topic: esp32/cmd/<MAC_NO_COLONS>
+
+You can send the same stepper commands over MQTT in either plain text or JSON.
+
+Plain payload examples:
+HOME
+
+..........................................
+
+ESTOP
+
+{"command":"ESTOP"} or {"stepper_cmd":"ESTOP"}
+
+..........................................
+
+SPEED X200 Y150 Z100 P50 Q75
+X100 Y-50 Z0 P20 Q-10
+
+JSON payload examples:
+{"serial_cmd":"HOME"}
+{"stepper_cmd":"SPEED X200 Y150 Z100 P50 Q75"}
+{"cmd":"X100 Y-50 Z0 P20 Q-10"}
+{"command":"RESET"}
+
+{"stepper_cmd":"DISABLE_STEPPER"}
+
+{"stepper_cmd":"ENABLE_STEPPER"}
+
+
+{"serial_cmd":"ENABLE"} or {"stepper_cmd":"ENABLE"} or {"command":"ENABLE"}
+
+
+..........................................
+W SD hi
+RSD
+FSD
+
+{"serial_cmd":"FORMAT SD"}
+{"cmd":"FORMAT SD"}
+{"command":"FORMAT SD"}
+
+..........................................
+
+
+Serial : 
+IO<n>ON
+IO<n>OFF
+IO<n>TOGGLE
+and spaced form IO <n> ON/OFF/TOGGLE
+so it will work like : 
+
+IO146TOGGLE
+or
+IO 146 TOGGLE
+
+MQTT : 
+HBED:
+{"io_cmd":"IO144TOGGLE"}
+HE0:
+{"io_cmd":"IO145TOGGLE"}
+HE1:
+{"io_cmd":"IO146TOGGLE"}
+FAN0:
+{"io_cmd":"IO147TOGGLE"}
+FAN1
+{"io_cmd":"IO148TOGGLE"}
+
+..........................................
+N.B :
+
+IO144 -> SHIFT23 (H-BED)
+IO145 -> SHIFT22 (HE0)
+IO146 -> SHIFT21 (HE1)
+IO147 -> SHIFT19 (FAN2)
+IO148 -> SHIFT20 (FAN1)
+
+..........................................
+
+
+What is dynamic now (how to save test procidure)
+
+Any test file name is supported
+Examples:
+NH3_test.txt
+NO3_test.txt
+custom_recipe_01.txt
+
+Name can come from multiple JSON fields
+test
+test_name
+script_name
+file (with or without .txt, with or without /)
+Dynamic run methods
+Serial:
+
+RUN TEST NH3_test
+or
+RUN_TEST NH3_test
+
+MQTT plain command:
+
+RUN TEST NH3_test
+MQTT action style:
+{"action":"run_test","test":"NH3_test"}
+{"action":"run_test","file":"NH3_test.txt"}
+{"action":"run_test_procedure","script_name":"NH3_test"}
+
+Dynamic save methods
+
+Serial single-line JSON:
+{"test":"NH3_test","version":1,"init":[{"cmd":"ENABLE_STEPPER","delay":300},{"cmd":"HOME"}]}
+
+MQTT JSON:
+{"test":"NH3_test","version":1,"init":[{"cmd":"ENABLE_STEPPER","delay":300},{"cmd":"HOME"}]}
+or
+{"file":"NH3_test.txt","version":1,"init":[{"cmd":"ENABLE_STEPPER"},{"cmd":"HOME"}]}
+
+..........................................
+
+Run procedure ?
+
+Run procedure (full flow):
+
+Save procedure first (one time)
+Send JSON to Serial or MQTT with a test name and init steps.
+Example name: NH3_test
+This creates file NH3_test.txt on SD card.
+Run from Serial
+
+Command:
+RUN TEST NH3_test
+Device will load NH3_test.txt and execute each init step in order.
+
+Run from MQTT
+Topic:
+esp32/cmd/<MAC_NO_COLONS>
+Use one of these payloads:
+RUN TEST NH3_test
+{"cmd":"RUN TEST NH3_test"}
+{"action":"run_test","test":"NH3_test"}
+Check success
+Watch Serial log for:
+script run ok, version, steps count
+Watch heartbeat ACK on MQTT for:
+event = stepper_ack or test_run_ack
+PH legacy shortcut (still works)
+For ph_test.txt only:
+PH RUN CME
+
+..........................................
+
+For SD card there are two layers:
+
+Hardware SD protocol
+ESP32 talks to SD card using SPI.
+Pins in firmware:
+SCK 18, MISO 19, MOSI 23, CS 5, Card Detect 33.
+This is internal on device, same for both Serial and MQTT paths.
+Command protocol (what you send)
+Serial and MQTT both use the same command words to trigger SD actions.
+Serial SD commands
+
+W SD hello
+Write text to /hello.txt (overwrite).
+R SD
+Read /hello.txt.
+FORMAT SD
+Format/clear SD contents.
+JSON save script
+Send one-line JSON with test name, for example:
+{"test":"NH3_test","version":1,"init":[{"cmd":"ENABLE_STEPPER"},{"cmd":"HOME"}]}
+Saves as /NH3_test.txt on SD.
+MQTT SD commands
+
+Topic: esp32/cmd/<MAC_NO_COLONS>
+Payload options:
+Plain text:
+W SD hello
+R SD
+FORMAT SD
+JSON:
+{"cmd":"FORMAT SD"}
+{"io_cmd":"..."} (for IO, not SD)
+{"test":"NH3_test","version":1,"init":[...]} (save script to SD)
+{"action":"run_diagnostic"} (returns SD mounted state + .txt file list)
+So: Serial and MQTT use the same command protocol; only transport is different.
+
+..........................................

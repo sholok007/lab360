@@ -1,0 +1,115 @@
+{
+  "format": "robomacro-v1",
+  "generatedAt": "2026-03-17T04:26:10.684Z",
+  "topSettings": {
+    "wsUrl": "wss://74ca463e06b34447a126c04070dc059e.s1.eu.hivemq.cloud:8884/mqtt",
+    "mac": "D48AFCE00BCC"
+  },
+  "rows": [
+    {
+      "index": 1,
+      "label": "Motor",
+      "payload": "{\"cmd\":\"X2000 Y-2000 Z2000 P2000 Q-2000\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 2,
+      "label": "Speed",
+      "payload": "{\"stepper_cmd\":\"SPEED X100 Y110 Z100 P100 Q100\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 3,
+      "label": "Home",
+      "payload": "{\"serial_cmd\":\"HOME\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 4,
+      "label": "RST",
+      "payload": "{\"command\":\"RESET\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 5,
+      "label": "Disable",
+      "payload": "{\"stepper_cmd\":\"DISABLE_STEPPER\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 6,
+      "label": "EN",
+      "payload": "{\"stepper_cmd\":\"ENABLE_STEPPER\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 7,
+      "label": "IO144",
+      "payload": "{\"io_cmd\":\"IO144TOGGLE\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 8,
+      "label": "IO145",
+      "payload": "{\"io_cmd\":\"IO145TOGGLE\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 9,
+      "label": "IO146",
+      "payload": "{\"io_cmd\":\"IO146TOGGLE\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 10,
+      "label": "IO147",
+      "payload": "{\"io_cmd\":\"IO147TOGGLE\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 11,
+      "label": "IO148",
+      "payload": "{\"io_cmd\":\"IO148TOGGLE\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 12,
+      "label": "OFF",
+      "payload": "{\"io_cmd\":\"IO144OFF\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 13,
+      "label": "ON",
+      "payload": "{\"io_cmd\":\"IO144ON\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 14,
+      "label": "M.Run",
+      "payload": "{\"action\":\"run_test\",\"test\":\"pH_test\"}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    },
+    {
+      "index": 15,
+      "label": "T.Pros",
+      "payload": "{\"test\":\"pH_test\",\"version\":1,\"init\":[{\"cmd\":\"ENABLE_STEPPER\"},{\"cmd\":\"HOME\"}]}",
+      "repeatCount": "1",
+      "repeatDelay": "0"
+    }
+  ]
+}
